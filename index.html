@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:title" content="שירה רוזנבוים · המפה הסינית">
+<meta property="og:description" content="סדנאות אסטרולוגיה סינית. מפה אישית. חוויה משותפת.">
+<meta property="og:image" content="https://kerensolen.github.io/shira-chinese-astrology/assets/landscape.webp">
+<link rel="canonical" href="https://kerensolen.github.io/shira-chinese-astrology/">
+<link rel="icon" type="image/webp" href="assets/logo.webp">
+<title>שירה רוזנבוים · המפה הסינית</title>
+<meta name="description" content="סדנאות אסטרולוגיה סינית עם שירה רוזנבוים. מפה אישית. חוויה משותפת. לחברות, ארגונים, קבוצות וריטריטים.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@700&family=IBM+Plex+Sans+Hebrew:wght@300;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* World: an ink-wash landscape scroll; the ground shifts through the five elements. No boxes, no frames: shapes are ink washes and brush strokes. */
+:root{
+  color-scheme:light;
+  --paper:#F7EFE6; --ink:#2B1B18; --ink-soft:#5A4640;
+  --lacquer:#8E2328; --lacquer-deep:#5E1418; --gold:#C99A3A; --gold-soft:#E7C77E; --gold-text:#8A661C;
+  --plum:#6E4E96; --black:#1A1412; --lavender:#E6DCEC; --cream:#FFF6EA;
+  --wood:#EEEBDD; --fire:#F6E1D7; --earth:#F3E7D4; --metal:#EFEAE6; --water:#E5E7EC;
+  --display:'Bona Nova',serif; --text:'IBM Plex Sans Hebrew',system-ui,sans-serif; --zh:'Noto Serif SC',serif;
+  /* Haim's rule: 5 sizes for the whole site (XL giant / L h2 / M h3 / S body / XS tiny), 3 weights (300/500/700) */
+  --giant:clamp(52px,8.4vw,170px); --h2:clamp(34px,4.4vw,64px); --h3:clamp(24px,2.1vw,30px);
+  --body:clamp(17px,1.25vw,19px); --tiny:15px;
+  --s1:12px; --s2:24px; --s3:48px; --s4:clamp(56px,6vw,96px);
+  --side:max(16px,env(safe-area-inset-right,0px),5vw);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);direction:rtl;font:300 var(--body)/1.7 var(--text);overflow-x:clip;transition:background-color 1.2s ease}
+::selection{background:var(--lavender);color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--plum);outline-offset:4px;border-radius:2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.012em;text-wrap:balance;margin:0;line-height:1.08}
+/* one heading rhythm everywhere: every h2 the same size and the same line spacing */
+h2{font-size:var(--h2)!important;line-height:1.08!important}
+h2 em{font-style:normal;color:var(--lacquer);white-space:nowrap}
+p{margin:0}
+.skip{position:absolute;right:16px;top:-60px;z-index:100;background:var(--ink);color:var(--cream);padding:10px 16px;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px),5vw);padding-right:max(16px,env(safe-area-inset-right,0px),5vw)}
+section{position:relative;overflow-x:clip}
+.ph{color:var(--ink-soft)} /* generic placeholder copy, replace before launch */
+
+/* ---------- button: a pill painted in red watercolor, with a plum blossom tucked at its start ---------- */
+.brush{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 40px;border:0;border-radius:999px;color:var(--cream);font:500 var(--body)/1.2 var(--text);letter-spacing:.02em;text-decoration:none;white-space:nowrap;text-shadow:0 1px 2px rgba(38,20,66,.55);transition:filter .4s,transform .5s var(--ease)}
+.brush::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url(assets/btn-tex-plum.webp) center/cover no-repeat;box-shadow:inset 0 0 9px 1px rgba(62,38,98,.6)}
+.brush::after{content:"";position:absolute;top:-16px;right:-14px;width:44px;aspect-ratio:220/159;background:url(assets/blossom.webp) center/contain no-repeat;transform:rotate(-8deg);transition:transform .7s var(--ease)}
+.brush:hover,.brush:focus-visible{filter:saturate(1.15) brightness(1.04);transform:translateY(-2px)}
+.brush:hover::after,.brush:focus-visible::after{transform:rotate(22deg) scale(1.18)}
+.brush.small{min-height:46px;padding:9px 26px;font-size:var(--tiny)}
+.brush.small::after{width:32px;top:-12px;right:-10px}
+
+/* ---------- ink-wash image shape ---------- */
+.wash{-webkit-mask:url(assets/wash.webp) center/calc(var(--m,1)*100%) calc(var(--m,1)*100%) no-repeat;mask:url(assets/wash.webp) center/calc(var(--m,1)*100%) calc(var(--m,1)*100%) no-repeat}
+.wash img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- loader ---------- */
+.loader{display:none}
+.js .loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--paper);transition:opacity .8s ease,visibility .8s}
+.loader svg{width:120px;height:120px}
+.loader circle{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1.1s var(--ease) forwards}
+.loader text{font:700 44px var(--zh);fill:#4E6B4A;opacity:0;animation:fade .6s .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}} @keyframes fade{to{opacity:1}}
+.ready .loader{opacity:0;visibility:hidden}
+
+/* ---------- header ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:10px;padding-left:max(16px,env(safe-area-inset-left,0px),4vw);padding-right:max(16px,env(safe-area-inset-right,0px),4vw);transition:padding .5s var(--ease),background-color .5s}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--hdr,transparent) 62%,transparent);opacity:0;transition:opacity .5s}
+.scrolled .top::before{opacity:1}
+body{--hdr:rgba(247,239,230,.94)}
+.logo{display:block;width:clamp(84px,7.4vw,112px);transition:width .5s var(--ease)}
+.logo img{width:100%;height:auto}
+.logo .light{display:none}
+.on-dark .logo .dark{display:none}.on-dark .logo .light{display:block}
+.on-dark .top{color:var(--cream)}
+.on-dark{--hdr:rgba(70,12,16,.92)}
+.scrolled .logo{width:70px}
+.top nav{display:flex;gap:clamp(16px,2.2vw,36px);font-weight:300;font-size:var(--tiny)}
+.top nav a{text-decoration:none;position:relative;padding-block:6px}
+.top nav a::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--lacquer);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.top nav a:hover::after{transform:scaleX(1)}
+.menu-btn{display:none;background:none;border:0;padding:10px;color:var(--ink);font:500 var(--tiny) var(--text);cursor:pointer}
+.menu-btn span{display:block;width:26px;height:2px;background:currentColor;margin:5px 0;border-radius:2px}
+.sheet{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:var(--side);transform:translateY(-100%);transition:transform .7s var(--ease)}
+.sheet.open{transform:none}
+.sheet a{font:700 var(--h2)/1.4 var(--display);text-decoration:none}
+.sheet .close{position:absolute;top:22px;left:20px;background:none;border:0;font:300 var(--tiny) var(--text);color:var(--ink);padding:10px;cursor:pointer}
+
+
+/* ---------- painted ornaments + paper grain ---------- */
+body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .28 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.deco{position:absolute;pointer-events:none;z-index:-1;height:auto}
+.d-pine-intro{left:-19vw;bottom:-34%;width:min(36vw,500px)}
+.d-plum-ways{right:-4vw;top:-2vw;width:min(40vw,560px)}
+.d-plum-map{display:none}
+.d-mist-statement{left:0;right:0;bottom:-9vw;width:100%;opacity:.85}
+.d-mist-how{left:calc(50% - 50vw);bottom:-4vw;width:100vw;max-width:none;opacity:.8;z-index:-1}
+.d-plum-about{left:-10%;bottom:-10%;width:min(22vw,300px)}
+.d-mist-voices{left:0;bottom:0;width:100%;opacity:.75}
+.d-pine-voices{left:-5vw;top:6svh;width:min(30vw,420px)}
+.faq .seal-art{position:relative;align-self:center;justify-self:center;width:min(100%,420px);aspect-ratio:1;position:sticky;top:22svh}
+.faq .seal-art img{position:absolute}
+.faq .seal-art .e{inset:0;width:100%}
+.faq .seal-art .g{inset:8%;width:84%;opacity:0;transform:scale(.9) rotate(-6deg);transition:opacity .7s var(--ease),transform 1s var(--ease)}
+.faq .seal-art .g.on{opacity:1;transform:none}
+.ico{display:block;height:auto}
+
+/* ---------- 01 hero ---------- */
+.hero{height:100svh;min-height:600px;overflow-x:clip;overflow-y:visible;display:flex;flex-direction:column;justify-content:flex-start}
+.hero .land{position:absolute;inset:0;z-index:-2;background:url(assets/landscape-nosheep.webp) center bottom/cover no-repeat;transform-origin:50% 100%}
+.hero .land .reflect{position:absolute;left:0;right:0;top:100%;height:42svh;background-image:url(assets/landscape-nosheep.webp);background-repeat:no-repeat;transform:scaleY(-1);transform-origin:50% 50%;opacity:.75;pointer-events:none;-webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}
+.hero .falls,.end .falls{position:absolute;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.hero .falls i,.end .falls i{position:absolute;inset:0;background:url(assets/falls-flow.webp) 0 0/100% auto repeat-y;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 70%,transparent 96%);mask-image:linear-gradient(transparent,#000 10%,#000 70%,transparent 96%);animation:flow 1.8s linear infinite;opacity:0;will-change:background-position,opacity}
+.hero .falls i:nth-child(2),.end .falls i:nth-child(2){animation-delay:-.9s}
+/* the painted water itself slides down and cross-fades in two phases, so the stream moves without a seam */
+@keyframes flow{0%{background-position:0 0;opacity:0}50%{opacity:.9}100%{background-position:0 var(--d,40px);opacity:0}}
+.hero .falls b,.end .falls b{position:absolute;left:-15%;right:-15%;bottom:-14%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(8px);animation:spray 3.2s ease-in-out infinite alternate}
+@keyframes spray{from{transform:scale(.9);opacity:.55}to{transform:scale(1.12,1.2) translateY(-6%);opacity:.9}}
+.hero .moon{--D:min(20vw,34svh);position:absolute;z-index:-1;right:calc(-6vw - 30px);top:calc(clamp(130px,18svh,180px) - 30px);width:calc(var(--D) + 60px);aspect-ratio:1;-webkit-mask-image:linear-gradient(#000 52%,transparent 84%);mask-image:linear-gradient(#000 52%,transparent 84%)}
+.hero .moon::before{content:"";position:absolute;inset:30px;border-radius:50%;border:1.5px solid rgba(201,154,58,.6);box-shadow:inset 0 0 0 14px rgba(247,239,230,.35),inset 0 0 0 15px rgba(201,154,58,.35)}
+.hero .moon .rot{position:absolute;inset:0;animation:turn 140s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.hero .moon span{transition:color .9s,text-shadow .9s,font-size .9s var(--ease);position:absolute;left:50%;top:50%;font:500 var(--body)/1 var(--zh);color:var(--gold);transform:rotate(calc(var(--i)*30deg)) translateY(calc(var(--D) * -.5 + 22px)) rotate(calc(var(--i)*-30deg));translate:-50% -50%}
+.hero .moon span.lit{color:var(--lacquer);font-size:1.5em;font-weight:700;text-shadow:0 0 16px rgba(201,154,58,.95),0 0 4px var(--paper)}
+.hero .mist{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hero .mist i{position:absolute;width:70vw;height:22svh;border-radius:50%;background:radial-gradient(closest-side,rgba(247,239,230,.85),rgba(230,220,236,.35) 60%,transparent);filter:blur(18px);animation:drift 38s ease-in-out infinite alternate}
+.hero .mist i:first-child{left:-20vw;top:52svh}
+.hero .mist i:last-child{right:-25vw;top:64svh;animation-duration:52s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translateX(28vw)}}
+.hero .copy{position:relative;margin-top:clamp(96px,13svh,130px);display:flex;flex-direction:column;align-items:center;text-align:center;padding-inline:16px}
+.hero h1{font-size:var(--giant);line-height:.86;letter-spacing:-.015em}
+.hero h1 .w{display:inline-block}
+.hero h1 em{font-style:normal;color:var(--lacquer)}
+.hero .copy::before{content:"";position:absolute;z-index:-1;left:50%;top:44%;width:min(920px,110%);height:125%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,239,230,.92),rgba(247,239,230,.7) 55%,rgba(247,239,230,0));pointer-events:none}
+.hero .who{margin-top:22px;font:300 var(--h2)/1.15 var(--text);text-wrap:balance;letter-spacing:-.005em;max-width:min(100%,13.5em);color:var(--black);letter-spacing:.01em;text-shadow:0 0 12px var(--paper),0 0 4px var(--paper)}
+.hero .who>b{display:block;font:700 var(--h3)/1.2 var(--text);white-space:nowrap}
+.hero .who>span{display:block;margin-top:6px;font:300 var(--body)/1.4 var(--text)}
+.hero .lead,.hero .for{text-shadow:0 0 10px var(--paper),0 0 3px var(--paper)}
+.hero .lead{position:absolute;z-index:1;left:0;right:0;top:var(--lake,78%);margin:0;padding-inline:16px;font:500 var(--h3)/1.4 var(--text);color:var(--black);pointer-events:none}
+.hero .lead>.ref{position:absolute;left:16px;right:16px;top:100%;transform:scaleY(-1);transform-origin:50% 50%;margin-top:-4px;opacity:.3;filter:blur(.6px);text-shadow:none;-webkit-mask-image:linear-gradient(to top,#000,transparent 75%);mask-image:linear-gradient(to top,#000,transparent 75%)}
+.hero .lead .ch{opacity:0;filter:blur(6px);transition:opacity .5s,filter .6s}
+.hero .lead .ch.on{opacity:1;filter:none}
+.hero .lead{display:block;max-width:none;text-align:center} /* the contact form is also .lead (grid, gap 26px, right-aligned); keep the hero line out of it */
+.hero .lead>span{display:block;text-wrap:balance}
+.hero .for{margin-top:14px;font-size:var(--tiny);letter-spacing:.04em;font-weight:300}
+
+/* ---------- intro (filling text) ---------- */
+.intro{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;padding-block:var(--s4)}
+.intro .ask{max-width:42ch;margin-inline:auto;font:500 var(--h3)/1.45 var(--text);color:var(--plum)}
+.intro .big{max-width:min(100%,1120px);margin:var(--s2) auto 0;font:700 clamp(24px,3.7vw,54px)/1.22 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.intro .big .w{opacity:.16;transition:none}
+.intro .small{margin:var(--s2) auto 0;max-width:52ch;font-size:var(--body)}
+
+/* ---------- 02 elements ---------- */
+.elements{padding-block:var(--s4);display:grid;grid-template-columns:1fr 1.15fr;gap:var(--s3);align-items:center}
+.elements .five{order:-1}
+.elements h2{font-size:var(--h2);line-height:1.02;margin-bottom:var(--s2)}
+.elements .txt p+p{margin-top:var(--s2)}
+.elements .txt p:first-of-type{font:500 var(--body)/1.6 var(--text);color:var(--plum)}
+.five{position:relative;aspect-ratio:1;width:min(100%,560px);justify-self:center}
+/* desktop: a smaller circle, set toward the outer edge, with clear air between it and the text */
+@media (min-width:901px){.elements{column-gap:clamp(64px,6vw,110px)}.elements .five{width:min(80%,470px);justify-self:start;margin-inline-start:2%}}
+.five .el{position:absolute;width:30%;aspect-ratio:1;display:grid;place-items:center;text-align:center;transform:translate(-50%,-50%)}
+.five .el img{width:100%;max-width:150px;margin-inline:auto}
+.five .el span i{font:700 1em var(--zh);font-style:normal;margin-inline-end:6px;color:var(--lacquer)}
+.five .d-enso{position:absolute;inset:-6%;width:112%;max-width:none;opacity:.16;filter:saturate(.6)}
+.five .el span{font:700 var(--h3)/1 var(--display);letter-spacing:.01em;color:var(--ink);margin-top:10px;display:block;white-space:nowrap}
+.five .el:nth-of-type(1){left:50%;top:9%} .five .el:nth-of-type(2){left:91%;top:38%} .five .el:nth-of-type(3){left:76%;top:88%} .five .el:nth-of-type(4){left:24%;top:88%} .five .el:nth-of-type(5){left:9%;top:38%}
+.five svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.five path{fill:none;stroke:var(--ink-soft);stroke-width:1.4;stroke-linecap:round;opacity:.5}
+
+/* ---------- statement: the map does not predict, it offers a view (fills in word by word) ---------- */
+.statement{padding-block:var(--s4) calc(9vw + 24px);text-align:center}
+.statement .big{font:700 var(--h2)/1.25 var(--display);max-width:min(100%,1080px);margin-inline:auto;letter-spacing:-.01em;text-wrap:balance}
+.statement .big em{font-style:normal;color:var(--lacquer)}
+.statement .big .w{opacity:.16}
+
+/* ---------- 03 wheel ---------- */
+.wheel-sec{height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--s3);overflow:hidden}
+/* desktop: no pin any more, so the section no longer needs a full screen of height (it left ~370px empty under the wheel) */
+@media (min-width:1101px){.wheel-sec{height:auto;padding-block:var(--s4) var(--s3)}}
+.wheel-sec .side h2{font-size:var(--h2);line-height:1.08;margin-bottom:var(--s3)}
+.topics{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.topics button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:14px;font:500 var(--body)/1.5 var(--text);color:rgba(43,27,24,.62);transition:color .5s,transform .6s var(--ease);transform-origin:right}
+.topics button i{font:500 var(--tiny) var(--zh);font-style:normal;color:var(--gold-text)}
+.topics li.on button{color:var(--lacquer);transform:scale(1.14)}
+.topics button:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
+.wheel{--R:min(19vw,32svh);position:relative;width:calc(var(--R)*2.5);aspect-ratio:1;justify-self:center}
+.wheel .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(201,154,58,.7);box-shadow:inset 0 0 0 calc(var(--R)*.24) rgba(255,255,255,.22),inset 0 0 0 calc(var(--R)*.24 + 1.5px) rgba(201,154,58,.45)}
+.wheel .spin{position:absolute;inset:0}
+.wheel .an{position:absolute;left:50%;top:50%;width:calc(var(--R)*.42);aspect-ratio:1;transform:translate(-50%,-50%) rotate(calc(var(--i)*30deg)) translateY(calc(var(--R)*-1.02)) rotate(calc(var(--i)*-30deg))}
+.wheel .an{isolation:isolate}
+.wheel .an::before{content:"";position:absolute;inset:6%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(246,225,215,.96) 62%,rgba(246,225,215,0))}
+.wheel .an img{width:100%;height:100%;object-fit:contain}
+.wheel .core{position:absolute;inset:23%;border-radius:50%;display:grid;place-items:center;text-align:center;padding:9%}
+.wheel .core::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,250,243,.9),rgba(255,250,243,.55) 70%,transparent 72%)}
+.panel{grid-area:1/1;position:relative;opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity .6s,transform .8s var(--ease),filter .6s}
+.panel.on{opacity:1;transform:none;filter:none}
+.wheel .core .stack{display:grid}
+.panel .ico{width:clamp(80px,7vw,118px);margin:0 auto 4px}
+.panel h3{font-size:var(--h3);color:var(--lacquer);margin-bottom:10px}
+.panel p{font-size:var(--body);line-height:1.6;font-weight:300}
+
+/* ---------- 04 ways ---------- */
+.ways-head{position:relative;text-align:center;padding-top:var(--s4);padding-bottom:var(--s3)}
+.ways-head h2{font-size:var(--h2);line-height:1.04}
+.ways-head p{margin:var(--s2) auto 0;max-width:none;font:500 var(--body)/1.5 var(--text);color:var(--black)}
+@media (min-width:901px){.ways-head p{white-space:nowrap}}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);padding-bottom:0}
+.ways .media{position:sticky;top:0;height:100svh;display:grid;place-items:center}
+.ways .stage{position:relative;width:100%;aspect-ratio:1.2}
+.ways .stage .wash{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.ways .stage .wash.on{opacity:1}
+.ways .tracks{display:grid}
+.track{min-height:68svh;display:flex;flex-direction:column;justify-content:center;padding-block:var(--s3)}
+.track .num{display:block;font:700 var(--h2)/.9 var(--display);color:var(--lacquer);margin-bottom:6px}
+.lnum{font-variant-numeric:lining-nums;display:inline-block}
+.track h3{font-size:var(--h3);line-height:1.08}
+.track .tag{margin-top:14px;font:500 var(--body)/1.5 var(--text);color:var(--plum)}
+.track p+p{margin-top:14px}
+.track .body{margin-top:var(--s2);max-width:56ch}
+.track .fit{font-weight:300;color:var(--ink-soft)}
+.track .brush{align-self:flex-start;margin-top:var(--s3)}
+.track .m-img{display:none}
+
+/* ---------- 05 how ---------- */
+.how{padding-block:0}
+.quote-sec{padding-block:0 var(--s2)}
+.how h2{font-size:var(--h2);text-align:center;line-height:1.04;margin-bottom:var(--s3)}
+/* five steps: the page keeps scrolling down, the steps travel sideways (sticky stage, no pin) */
+.how-stage{position:sticky;top:var(--st,0px);display:flex;flex-direction:column;padding-top:var(--s4);padding-bottom:clamp(110px,13vw,200px);box-sizing:border-box}
+.path-grid{display:flex;gap:clamp(48px,6vw,110px);align-items:flex-start;will-change:transform}
+.step{flex:0 0 clamp(240px,23vw,340px);text-align:center}
+.step .ico{transition:transform .6s var(--ease)}
+.step:hover .ico{transform:translateY(-6px) rotate(-2deg)}
+.step .ico{width:clamp(120px,11vw,180px);height:clamp(110px,10vw,160px);object-fit:contain;margin:0 auto 12px}
+.step b{display:block;font:700 var(--h3)/1 var(--zh);color:var(--gold-text);margin-bottom:8px}
+.step p{font:300 var(--body)/1.5 var(--text);max-width:20ch;margin-inline:auto}
+.quote{padding:0;text-align:center}
+.quote p{font:700 var(--h2)/1.2 var(--display);max-width:none;margin-inline:auto;letter-spacing:-.015em}
+.quote .w{display:inline-block}
+.quote em{font-style:normal;color:var(--lacquer);white-space:nowrap}
+
+/* ---------- 06 about ---------- */
+.about{display:grid;grid-template-columns:1fr 1.15fr;gap:var(--s3);align-items:start;padding-block:var(--s2) var(--s4)}
+.about>div:last-child{padding-top:clamp(40px,7vw,110px)} /* the heading starts level with the top of the painted wash, not in the middle of the photo */
+.about .photo{position:relative;aspect-ratio:.9;width:min(100%,520px);justify-self:center}
+.about .photo .wash{position:absolute;inset:0}
+.about .photo .wash img{object-position:50% 35%}
+.about .photo .ph-label{position:absolute;inset:0;display:grid;place-items:center;font:300 var(--tiny) var(--text);color:var(--plum);letter-spacing:.05em}
+.about h2{font-size:var(--h2);line-height:1.04;margin-bottom:var(--s3)}
+.about p+p{margin-top:var(--s2)}
+.about p:last-of-type{font:500 var(--body)/1.6 var(--text);color:var(--plum)}
+
+/* ---------- 07 voices (horizontal) ---------- */
+.voices{height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.voices h2{font-size:var(--h2);line-height:1.04;padding-inline:var(--side);margin-bottom:var(--s2)}
+.belt{display:flex;align-items:center;gap:clamp(48px,6vw,110px);padding-inline:var(--side);width:max-content;will-change:transform}
+.belt .q{width:clamp(300px,32vw,500px);flex:none}
+.belt .q p{font:700 var(--h3)/1.4 var(--display)}
+.belt .q small{display:block;margin-top:14px;font:300 var(--tiny) var(--text);letter-spacing:.04em;color:var(--plum)}
+.belt .v{position:relative;flex:none;width:clamp(320px,42vw,640px);aspect-ratio:1.3}
+.belt .v .wash{position:absolute;inset:0}
+.belt .play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:var(--cream);font:500 var(--tiny) var(--text);letter-spacing:.04em;text-shadow:0 1px 10px rgba(43,27,24,.6)}
+.belt .play svg{width:74px;height:74px}
+
+/* ---------- 08 faq ---------- */
+.faq{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--s3);padding-block:var(--s4)}
+.faq h2{font-size:var(--h2);line-height:1.04;margin-bottom:var(--s3)}
+.faq ol{list-style:none;margin:0;padding:0;counter-reset:q}
+.faq li{counter-increment:q;border-top:1.5px solid rgba(43,27,24,.16)}
+.faq li:last-child{border-bottom:1.5px solid rgba(43,27,24,.16)}
+.faq button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;gap:18px;align-items:baseline;padding:22px 0;font:700 var(--h3)/1.4 var(--display)}
+.faq button::before{content:none}
+.faq button::after{content:"";margin-inline-start:auto;width:14px;height:14px;flex:none;border-left:2px solid var(--lacquer);border-bottom:2px solid var(--lacquer);transform:rotate(-45deg) translateY(-4px);transition:transform .5s var(--ease)}
+.faq button[aria-expanded="true"]::after{transform:rotate(135deg) translateY(-4px)}
+.faq button:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
+.faq .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.faq .ans>div{overflow:hidden}
+.faq .ans p{padding:0 0 24px;max-width:60ch}
+.faq li.open .ans{grid-template-rows:1fr}
+
+/* ---------- 09 end ---------- */
+.end{min-height:100svh;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-start;text-align:center;padding-top:clamp(96px,12svh,130px);padding-bottom:30svh}
+.end .land{scale:var(--z,1);position:absolute;inset:0;z-index:-2;background:url(assets/landscape.webp) center bottom/cover no-repeat;transform:scaleX(-1);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+
+.end .copy{position:relative}
+.end .copy::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(980px,120%);height:150%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(247,239,230,.94),rgba(247,239,230,.75) 55%,rgba(247,239,230,0));pointer-events:none}
+.end h2{font-size:var(--h2);max-width:16ch;margin-inline:auto}
+.end p{margin:var(--s2) auto 0;max-width:min(74ch,100%);font-size:var(--body);font-weight:300;color:var(--ink)}
+.lead{max-width:860px;margin:var(--s3) auto 0;display:grid;gap:30px;text-align:right}
+.lead .row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.field{display:grid;gap:6px;font:500 var(--tiny)/1.3 var(--text);color:var(--ink)}
+.field input,.field textarea{font:300 var(--body)/1.4 var(--text);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid rgba(43,27,24,.55);padding:2px 2px 6px;border-radius:0;resize:vertical;width:100%}
+.field input:focus,.field textarea:focus{outline:none;border-bottom-color:var(--lacquer);box-shadow:0 2px 0 var(--lacquer)}
+.field input[aria-invalid="true"]{border-bottom-color:var(--lacquer)}
+.pick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
+/* the options row sits on the painted cliffs: a soft paper wash behind the lower part of the form keeps it readable */
+#lead{position:relative;isolation:isolate}
+#lead::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-60px;width:calc(100% + 420px);height:calc(100% - 20px);transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(247,239,230,.95),rgba(247,239,230,.85) 62%,rgba(247,239,230,0))}
+.pick label{text-shadow:0 0 10px var(--paper),0 0 3px var(--paper)}
+.pick legend{font:500 var(--tiny) var(--text);margin-bottom:12px;padding:0}
+.pick label{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:300 var(--body)/1.3 var(--text)}
+.pick input{position:absolute;opacity:0;width:22px;height:22px;margin:0}
+.pick i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--lacquer);flex:none;display:grid;place-items:center;transition:background-color .2s}
+.pick input:checked+i{background:var(--lacquer)}
+.pick input:checked+i::after{content:"";width:6px;height:10px;border:solid var(--cream);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pick input:focus-visible+i{outline:2px solid var(--plum);outline-offset:3px}
+.lead .brush{justify-self:center;border:0;cursor:pointer}
+.lead .note{text-align:center;font-size:var(--tiny);font-weight:300;min-height:1.4em;color:var(--ink)}
+.end .sign{margin:14px auto var(--s3);font:700 var(--h3) var(--display);color:var(--lacquer)}
+.foot{background:var(--paper);color:var(--ink-soft);border-top:1px solid rgba(43,27,24,.12);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));font-size:var(--tiny)}
+.foot .credit{margin:0;font-size:var(--tiny);color:var(--ink-soft)}
+@media (min-width:901px){.foot{padding-left:max(104px,5vw)}} /* clear of the WhatsApp button */
+.foot .credit a{text-decoration:none}
+.foot a{text-decoration:none;font-variant-numeric:tabular-nums}
+.wa{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:45;width:58px;height:58px;border-radius:50%;background:#2E7D4F;display:grid;place-items:center;box-shadow:0 10px 20px -8px rgba(0,0,0,.45);transition:transform .4s var(--ease)}
+.wa:hover{transform:scale(1.08)}
+.wa svg{width:30px;height:30px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .top nav{gap:16px;font-size:var(--tiny)}
+}
+@media (max-width:900px){
+  .top nav,.top>.brush{display:none} .menu-btn{display:block}
+.hero .moon{--D:46vw;right:calc(-10vw - 30px);top:auto;bottom:calc(22svh - 30px)}
+  .hero .land{background-position:18% bottom}
+  .hero .copy{margin-top:clamp(100px,14svh,130px)}
+    .intro,.elements,.about,.faq{grid-template-columns:1fr}
+  .elements .five{order:0}
+    .five{width:min(100%,420px)}
+  .deco{opacity:.55}
+  .d-pine-intro{width:70vw;bottom:-8%}
+  .d-plum-ways{width:46vw;top:-6vw;opacity:.3}
+  .lead .row{grid-template-columns:1fr}
+  .pick{flex-direction:column}
+  .faq .seal-art{position:relative;top:0;width:60vw;order:-1}
+  .five .el img{max-width:84px}
+  .wheel-sec{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;padding-top:96px;gap:12px}
+  .wheel-sec .side h2{margin-bottom:10px;text-align:center}
+  .topics{display:none}
+  .wheel{--R:min(33vw,23svh);order:2;margin-bottom:auto}
+  .wheel .core{inset:auto;left:50%;top:calc(100% + 18px);width:min(92vw,420px);transform:translateX(-50%);padding:0}
+  .wheel .core::before{display:none}
+  .wheel-sec{padding-bottom:28svh}
+    .ways{grid-template-columns:1fr}
+  .ways .media{display:none}
+  .track{min-height:auto;padding-block:var(--s3)}
+  .track .m-img{display:block;position:relative;aspect-ratio:1.3;margin-bottom:var(--s2)}
+  .track .m-img.wash{position:relative}
+  .how{min-height:auto}
+  .step .ico{width:96px}
+  .about .photo{width:min(78%,360px)}
+    .voices{height:auto;padding-block:var(--s4)}
+  .belt{flex-direction:column;align-items:stretch;width:auto;gap:var(--s3)}
+  .belt .q,.belt .v{width:100%}
+        .foot{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .intro .big .w,.statement .big .w,.hero .lead .ch{opacity:1;filter:none}
+  .panel{opacity:1;transform:none;filter:none}
+  .wheel .core .stack{gap:12px}
+  .how-stage{position:static;padding-block:var(--s4)}
+  .path-grid{flex-wrap:wrap;justify-content:center}
+}
+/* ---------- the sheep of 2027: breathes, grazes, hops and explains itself ---------- */
+.hero .sheep{position:absolute;pointer-events:auto;cursor:pointer}
+.hero .sheep .hop,.hero .sheep .rig{position:absolute;inset:0}
+.hero .sheep .rig{transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite alternate}
+.hero .sheep img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.hero .sheep .head{transform-origin:69% 27.5%;animation:graze 11s ease-in-out infinite}
+@keyframes breathe{to{transform:scale(1.004,1.016)}}
+@keyframes graze{0%,14%{transform:rotate(0)}26%,50%{transform:rotate(17deg)}38%{transform:rotate(14deg)}44%{transform:rotate(18deg)}60%,74%{transform:rotate(-5deg)}86%,100%{transform:rotate(0)}}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-14%) rotate(-3deg)}55%{transform:none}70%{transform:translateY(-5%)}100%{transform:none}}
+.hero .sheep.hopping .hop{animation:hop .8s var(--ease)}
+.hero .sheep .lb{transform-origin:16.1% 58.75%}
+.hero .sheep .lf{transform-origin:58.7% 58.75%}
+/* ---------- five elements: hover (or tap) writes the element in the middle of the circle ---------- */
+.five .say{position:absolute;left:50%;top:52%;width:44%;margin:0;translate:-50% -50%;text-align:center;pointer-events:none}
+.five .say b{display:block;font:700 var(--h3)/1.1 var(--display);color:var(--lacquer)}
+.five .say span{display:block;margin-top:6px;font:500 var(--body)/1.4 var(--text);color:var(--black);text-wrap:balance}
+.five .say>*{opacity:0;translate:0 8px;transition:opacity .4s var(--ease),translate .5s var(--ease)}
+.five .say.on>*{opacity:1;translate:0 0}
+.five .say>.h{position:absolute;left:0;right:0;top:50%;translate:0 -50%;font:500 var(--tiny)/1.4 var(--text);font-style:normal;color:var(--ink-soft);opacity:1}
+.five .say.on>.h{opacity:0}
+.five .say>.h{text-wrap:balance}
+@media (min-width:901px){.elements .five .say{width:54%}}
+[data-tip]{cursor:default}
+[data-tip]:focus-visible{outline:2px solid var(--plum);outline-offset:4px;border-radius:50%}
+/* ---------- hover for everything clickable (Haim §13): ink deepens, red lacquer comes up ---------- */
+.logo,.skip,.faq button,.menu-btn,.pick label,.foot a{transition:color .35s var(--ease),opacity .35s var(--ease),transform .5s var(--ease)}
+.faq button::before{transition:color .35s var(--ease)}
+@media (hover:hover) and (pointer:fine){
+  .skip:hover{text-decoration:underline}
+  .logo:hover{opacity:.8;transform:translateY(-1px)}
+  .topics li:not(.on) button:hover{color:var(--ink);transform:translateX(-6px)}
+  .topics button:hover i{color:var(--lacquer)}
+  .faq button:hover{color:var(--lacquer)}
+  .faq button:hover::before{color:var(--lacquer)}
+  .menu-btn:hover{color:var(--lacquer)}
+  .pick label:hover{color:var(--lacquer)}
+  .pick label:hover i{background:rgba(142,35,40,.12)}
+  .foot a:hover{color:var(--lacquer)}
+}
+
+/* ---------- phone fixes (20.12, Keren on mobile) ---------- */
+@media (max-width:900px){
+  .sheet a{font-size:var(--h3)}
+  .about>div:last-child{padding-top:0}
+  .hero .lead>.ref{-webkit-mask-image:linear-gradient(to top,#000,transparent 42%);mask-image:linear-gradient(to top,#000,transparent 42%)}
+  .brush:not(.small){min-height:46px;padding:9px 26px}
+  .wheel .ring{border:2.5px solid rgba(176,128,40,.95);box-shadow:inset 0 0 0 calc(var(--R)*.24) rgba(231,199,126,.32),inset 0 0 0 calc(var(--R)*.24 + 2px) rgba(176,128,40,.6)}
+  .wheel .an{width:calc(var(--R)*.5)}
+  .wheel-sec{height:auto;min-height:0;overflow:visible;padding-bottom:var(--s3)}
+  /* the topic text goes back inside the circle, sized to fit */
+  .wheel .core{inset:16%;left:16%;top:16%;width:auto;transform:none;padding:6%}
+  .wheel .core::before{display:block}
+  .panel .ico{width:46px;margin-bottom:2px}
+  .panel h3{font-size:var(--body);margin-bottom:4px}
+  .panel p{font-size:var(--tiny);line-height:1.4;text-wrap:balance}
+  .d-plum-map{display:block;left:-14vw;top:2%;width:48vw;transform:scaleX(-1);opacity:.5}
+  .how{padding-top:var(--s3)}
+  .step{flex-basis:68vw}
+  .path-grid{gap:44px}
+  .d-mist-how{bottom:-2vw}
+  .step .ico{width:150px;height:140px}
+  .belt .q p{font-size:var(--body)}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">דלגו לתוכן</a>
+<div class="loader" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><text x="60" y="76" text-anchor="middle">和</text></svg></div>
+
+<header class="top">
+  <a class="logo" href="#main" aria-label="שירה רוזנבוים, לראש הדף"><img class="dark" src="assets/logo.webp" alt="שירה רוזנבוים"><img class="light" src="assets/logo-light.webp" alt="שירה רוזנבוים"></a>
+  <nav aria-label="ניווט ראשי">
+    <a href="#map">המפה הסינית</a><a href="#ways">הסדנאות</a><a href="#how">איך נראית סדנה</a><a href="#about">על שירה</a><a href="#faq">שאלות</a>
+  </nav>
+  <a class="brush small" href="#contact">לתיאום סדנה</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="sheet" aria-label="תפריט"><span></span><span></span><span></span></button>
+</header>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <button class="close" aria-label="סגירת התפריט">סגירה</button>
+  <a href="#map">המפה הסינית</a><a href="#ways">הסדנאות</a><a href="#how">איך נראית סדנה</a><a href="#about">על שירה</a><a href="#faq">שאלות</a>
+  <a class="brush" href="#contact" style="font:500 var(--body) var(--text);margin-top:20px;align-self:flex-start">לתיאום סדנה</a>
+</div>
+
+
+<main id="main">
+<!-- 01 -->
+<section class="hero" data-bg="#F7EFE6" aria-label="פתיחה">
+  <div class="land" role="img" aria-label="נוף דיו סיני: הרים בערפל, מפל, אגם, ביתן אדום וכבשה על החוף. 2027 היא שנת הכבשה בלוח הסיני"><div class="falls" aria-hidden="true"><i></i><i></i><b></b></div><div class="reflect" aria-hidden="true"></div><div class="sheep" aria-hidden="true"><div class="hop"><div class="rig"><img class="lb" src="assets/sheep-legs-back.webp" alt=""><img class="lf" src="assets/sheep-legs-front.webp" alt=""><img class="torso" src="assets/sheep-torso.webp" alt=""><img class="head" src="assets/sheep-head.webp" alt=""></div></div></div></div>
+  <div class="mist" aria-hidden="true"><i></i><i></i></div>
+  <div class="moon" aria-hidden="true"><div class="rot">
+    <span style="--i:0">鼠</span><span style="--i:1">牛</span><span style="--i:2">虎</span><span style="--i:3">兔</span><span style="--i:4">龍</span><span style="--i:5">蛇</span><span style="--i:6">馬</span><span style="--i:7">羊</span><span style="--i:8">猴</span><span style="--i:9">雞</span><span style="--i:10">狗</span><span style="--i:11">豬</span>
+  </div></div>
+  <div class="copy">
+    <h1 aria-label="מפה אישית. חוויה משותפת"><span class="w">מפה</span> <span class="w">אישית.</span><br><em><span class="w">חוויה</span>&nbsp;<span class="w">משותפת</span></em></h1>
+    <p class="who"><b>סדנאות אסטרולוגיה סינית</b><span>עם שירה&nbsp;רוזנבוים</span></p>
+    <a class="brush" href="#ways">בואו נכיר את&nbsp;הסדנאות</a>
+  </div>
+  <p class="lead" aria-label="לגלות על עצמנו דברים שעוד לא ידענו"><span>לגלות על עצמנו דברים שעוד לא&nbsp;ידענו</span><span class="ref" aria-hidden="true">לגלות על עצמנו דברים שעוד לא&nbsp;ידענו</span></p>
+</section>
+
+<section class="intro wrap" data-bg="#F7EFE6" aria-label="על הסדנאות">
+  <img class="deco d-pine-intro" data-speed=".18" src="assets/deco-pine.webp" alt="" aria-hidden="true">
+  <div>
+    <p class="ask" data-rise>מה מניע אותנו? מהן החוזקות שלנו? למה עם אנשים מסוימים החיבור טבעי, ועם אחרים הוא דורש&nbsp;מאמץ?</p>
+    <p class="big" data-fill>סדנאות אסטרולוגיה סינית המציעות מפגש מרתק עם עצמנו ועם הסובבים אותנו, דרך זווית הסתכלות חדשה על החיים האישיים&nbsp;והמקצועיים.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="elements wrap" id="map" data-bg="#EEEBDD">
+  <img class="deco d-plum-map" src="assets/deco-plum.webp" alt="" aria-hidden="true">
+  <div class="txt">
+    <h2 data-rise>להסתכל על עצמנו <em>מזווית&nbsp;אחרת</em></h2>
+    <p data-rise>למה מצבים מסוימים בחיים חוזרים על עצמם?<br>מדוע אנחנו מגיבים אחרת מאנשים סביבנו לאותה סיטואציה?<br>ומה גורם לנו להרגיש שאנחנו בדיוק במקום&nbsp;הנכון?</p>
+    <p data-rise>האסטרולוגיה הסינית היא שיטה מסורתית להתבוננות עצמית, המבוססת על חמישה אלמנטים: עץ, אש, אדמה, מתכת ומים, ועל יחסי הגומלין&nbsp;ביניהם.</p>
+    <p data-rise>באמצעות מפה אישית, המבוססת על תאריך ושעת הלידה, אפשר להתבונן בדפוסי ההתנהגות שלנו, בחוזקות, באתגרים, במערכות היחסים ובדרך שבה אנחנו פועלים&nbsp;בעולם.</p>
+  </div>
+  <div class="five" aria-label="חמשת האלמנטים: עץ, אש, אדמה, מתכת ומים">
+    <img class="d-enso" data-turn src="assets/deco-enso.webp" alt="" aria-hidden="true">
+    <p class="say" aria-live="polite"><b></b><span></span><i class="h">לחצו על אלמנט כדי לקרוא עליו</i></p>
+    <div class="el" data-el data-tip="עץ · צמיחה, יוזמה וגמישות" tabindex="0"><img src="assets/el-wood.webp" alt=""><span><i>木</i>עץ</span></div>
+    <div class="el" data-el data-tip="אש · תשוקה, חום והתלהבות" tabindex="0"><img src="assets/el-fire.webp" alt=""><span><i>火</i>אש</span></div>
+    <div class="el" data-el data-tip="אדמה · יציבות, אכפתיות ושורשים" tabindex="0"><img src="assets/el-earth.webp" alt=""><span><i>土</i>אדמה</span></div>
+    <div class="el" data-el data-tip="מתכת · בהירות, סדר ודיוק" tabindex="0"><img src="assets/el-metal.webp" alt=""><span><i>金</i>מתכת</span></div>
+    <div class="el" data-el data-tip="מים · אינטואיציה, חוכמה וזרימה" tabindex="0"><img src="assets/el-water.webp" alt=""><span><i>水</i>מים</span></div>
+  </div>
+</section>
+
+<section class="statement wrap" data-bg="#EEEBDD" aria-label="מה המפה נותנת">
+  <img class="deco d-mist-statement" src="assets/deco-mist.webp" alt="" aria-hidden="true">
+  <p class="big" data-fill><em>המפה אינה מנבאת את העתיד.</em><br>היא מציעה נקודת מבט נוספת על מי שאנחנו היום ועל האפשרויות העומדות&nbsp;בפנינו.</p>
+</section>
+
+<!-- 03 -->
+<section class="wheel-sec wrap" data-bg="#F6E1D7" aria-label="מה אפשר לגלות במפה האישית">
+  <div class="side">
+    <h2>אילו דברים הייתם רוצים להבין טוב יותר <em>על&nbsp;עצמכם?</em></h2>
+    <ol class="topics">
+      <li class="on"><button data-go="0"><i>一</i>החוזקות שלי</button></li>
+      <li><button data-go="1"><i>二</i>הייעוד שלי</button></li>
+      <li><button data-go="2"><i>三</i>שפע וכסף</button></li>
+      <li><button data-go="3"><i>四</i>מערכות היחסים שלי</button></li>
+      <li><button data-go="4"><i>五</i>דרך הפעולה שלי</button></li>
+      <li><button data-go="5"><i>六</i>שיתופי הפעולה שלי</button></li>
+    </ol>
+  </div>
+  <div class="wheel" aria-live="polite">
+    <div class="ring"></div>
+    <div class="spin">
+      <span class="an" style="--i:0"><img src="assets/zi-rat.webp" alt=""></span>
+      <span class="an" style="--i:1"><img src="assets/zi-ox.webp" alt=""></span>
+      <span class="an" style="--i:2"><img src="assets/zi-tiger.webp" alt=""></span>
+      <span class="an" style="--i:3"><img src="assets/zi-rabbit.webp" alt=""></span>
+      <span class="an" style="--i:4"><img src="assets/zi-dragon.webp" alt=""></span>
+      <span class="an" style="--i:5"><img src="assets/zi-snake.webp" alt=""></span>
+      <span class="an" style="--i:6"><img src="assets/zi-horse.webp" alt=""></span>
+      <span class="an" style="--i:7"><img src="assets/zi-goat.webp" alt=""></span>
+      <span class="an" style="--i:8"><img src="assets/zi-monkey.webp" alt=""></span>
+      <span class="an" style="--i:9"><img src="assets/zi-rooster.webp" alt=""></span>
+      <span class="an" style="--i:10"><img src="assets/zi-dog.webp" alt=""></span>
+      <span class="an" style="--i:11"><img src="assets/zi-pig.webp" alt=""></span>
+    </div>
+    <div class="core"><div class="stack">
+      <div class="panel on"><img class="ico" src="assets/tp-1.webp" alt=""><h3>החוזקות שלי</h3><p>אילו יכולות באות לי בטבעיות, ואיך אפשר לתת להן יותר מקום&nbsp;בחיי?</p></div>
+      <div class="panel"><img class="ico" src="assets/tp-2.webp" alt=""><h3>הייעוד שלי</h3><p>מה מעניק לי תחושת משמעות ואילו כיוונים מקצועיים ואישיים מסקרנים&nbsp;אותי?</p></div>
+      <div class="panel"><img class="ico" src="assets/tp-3.webp" alt=""><h3>שפע וכסף</h3><p>מה מאפיין את מערכת היחסים שלי עם כסף, הזדמנויות&nbsp;והצלחה?</p></div>
+      <div class="panel"><img class="ico" src="assets/tp-4.webp" alt=""><h3>מערכות היחסים שלי</h3><p>מדוע אני מתחברת בקלות לאנשים מסוימים, ופחות&nbsp;לאחרים?</p></div>
+      <div class="panel"><img class="ico" src="assets/tp-5.webp" alt=""><h3>דרך הפעולה שלי</h3><p>איך אני מקבלת החלטות, מתמודדת עם שינויים ופועלת מול&nbsp;אתגרים?</p></div>
+      <div class="panel"><img class="ico" src="assets/tp-6.webp" alt=""><h3>שיתופי הפעולה שלי</h3><p>עם אילו אנשים נוח לי לעבוד, ואיך אפשר להבין טוב יותר את ההבדלים&nbsp;בינינו?</p></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="ways" data-bg="#F3E7D4">
+  <div class="ways-head wrap">
+    <img class="deco d-plum-ways" data-speed=".22" src="assets/deco-plum.webp" alt="" aria-hidden="true">
+    <h2 data-rise><span class="lnum">3</span> דרכים לפגוש את <em>המפה&nbsp;הסינית</em></h2>
+    <p data-rise>כל מפגש מציע חוויה אחרת, בהתאם לאנשים, למטרה ולמסגרת שבה הוא&nbsp;מתקיים.</p>
+  </div>
+  <div class="ways wrap">
+    <div class="tracks">
+      <article class="track" data-track="0">
+        <div class="m-img wash"><img src="assets/scene-group.webp" alt="איור דיו: קבוצת עובדים במעגל, שירה מציגה מפה סינית" loading="lazy"></div>
+        <span class="num" aria-hidden="true"><span class="lnum">1</span></span>
+        <h3>סדנאות לחברות, ארגונים&nbsp;וקבוצות</h3>
+        <p class="tag">להכיר את האנשים שעובדים איתנו, מעבר לתפקיד&nbsp;שלהם.</p>
+        <div class="body">
+          <p>סדנה אינטראקטיבית שבה המשתתפים הם חלק בלתי נפרד מהתוכן.</p>
+          <p>דרך עקרונות האסטרולוגיה הסינית נוכל להתבונן בחוזקות האישיות, בסגנונות תקשורת וניהול, בדרכי פעולה ובדינמיקה שבין&nbsp;אנשים.</p>
+          <p>בסדנאות לבעלי עסקים נתבונן גם בשאלות של ייעוד מקצועי, שפע, קהלי יעד ושיתופי&nbsp;פעולה.</p>
+          <p class="fit">מתאים לימי גיבוש, ימי צוות, מפגשי מנהלים, קבוצות נטוורקינג, פורומים עסקיים וימי&nbsp;העשרה.</p>
+        </div>
+        <a class="brush" href="#contact" data-way="w-org">להזמנת סדנה לארגון או&nbsp;לקבוצה</a>
+      </article>
+      <article class="track" data-track="1">
+        <div class="m-img wash"><img src="assets/scene-retreat.webp" alt="איור דיו: ריטריט על מרפסת עץ מול אגם והרים" loading="lazy"></div>
+        <span class="num" aria-hidden="true"><span class="lnum">2</span></span>
+        <h3>סדנאות לריטריטים בארץ&nbsp;ובחו"ל</h3>
+        <p class="tag">רגע לעצור, להתבונן ולגלות משהו חדש על&nbsp;עצמנו.</p>
+        <div class="body">
+          <p>חוויה המשלבת סקרנות, התבוננות אישית ושיח קבוצתי, כחלק מריטריט העוסק בהתפתחות אישית, בחיבור ובהיכרות&nbsp;עצמית.</p>
+          <p>במהלך הסדנה המשתתפים מוזמנים לשאול שאלות ולהתבונן בחוזקות שלהם, במערכות היחסים, בתחושת הייעוד ובדרך שבה הם בוחרים&nbsp;לפעול.</p>
+          <p class="fit">הזדמנות לצאת מהשגרה ולחזור אליה עם נקודת מבט&nbsp;חדשה.</p>
+        </div>
+        <a class="brush" href="#contact" data-way="w-retreat">לשילוב סדנה&nbsp;בריטריט</a>
+      </article>
+      <article class="track" data-track="2">
+        <div class="m-img wash"><img src="assets/scene-personal.webp" alt="איור דיו: מפגש אישי ליד שולחן עגול בקליניקה" loading="lazy"></div>
+        <span class="num" aria-hidden="true"><span class="lnum">3</span></span>
+        <h3>מפגש אישי</h3>
+        <p class="tag">לפעמים כל מה שצריך הוא להקדיש רגע&nbsp;לעצמנו.</p>
+        <div class="body">
+          <p>במפגש אישי, בקליניקה או בזום, נפתח יחד את המפה הסינית שלך ונתמקד בנושאים שמעסיקים אותך בתקופה זו&nbsp;בחייך.</p>
+          <p class="fit">אפשר לקיים את המפגש בפני עצמו או לשלב אותו בתהליך עם פרחי באך, בהתאם&nbsp;לצורך.</p>
+        </div>
+        <a class="brush" href="#contact" data-way="w-personal">לתיאום מפגש&nbsp;אישי</a>
+      </article>
+    </div>
+    <div class="media" aria-hidden="true">
+      <div class="stage">
+        <div class="wash on" data-media="0"><img src="assets/scene-group.webp" alt=""></div>
+        <div class="wash" data-media="1"><img src="assets/scene-retreat.webp" alt=""></div>
+        <div class="wash" data-media="2"><img src="assets/scene-personal.webp" alt=""></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="how wrap" id="how" data-bg="#EFEAE6">
+  <div class="how-stage">
+  <img class="deco d-mist-how" src="assets/deco-mist.webp" alt="" aria-hidden="true">
+  <h2 data-rise>סדנה שבה <em>כולם</em> חלק&nbsp;מהתוכן</h2>
+  <div class="path-grid">
+    <div class="step"><img class="ico" src="assets/st-1.webp" alt=""><p>היכרות עם עולם האסטרולוגיה הסינית וחמשת&nbsp;האלמנטים.</p></div>
+    <div class="step"><img class="ico" src="assets/st-2.webp" alt=""><p>התבוננות במאפיינים אישיים דרך המפה&nbsp;הסינית.</p></div>
+    <div class="step"><img class="ico" src="assets/st-3.webp" alt=""><p>גילוי נקודות דמיון ושוני בין&nbsp;המשתתפים.</p></div>
+    <div class="step"><img class="ico" src="assets/st-4.webp" alt=""><p>שאלות, שיח פתוח והתבוננות&nbsp;משותפת.</p></div>
+    <div class="step"><img class="ico" src="assets/st-5.webp" alt=""><p>תובנות ונקודות למחשבה שאפשר לקחת לחיים האישיים&nbsp;והמקצועיים.</p></div>
+  </div>
+  </div>
+</section>
+<section class="quote-sec wrap" data-bg="#EFEAE6" aria-label="ציטוט">
+  <div class="quote">
+    <p data-sharpen>ללמוד משהו חדש <em>על&nbsp;עצמנו</em></p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="about wrap" id="about" data-bg="#E5E7EC">
+  <div class="photo">
+    <img class="deco d-plum-about" data-speed=".12" data-flip src="assets/deco-plum.webp" alt="" aria-hidden="true" style="z-index:2">
+    <div class="wash" data-reveal><img src="assets/shira.webp" alt="שירה רוזנבוים, נטורופתית ומרצה לפרחי באך"></div>
+  </div>
+  <div>
+    <h2 data-rise>נעים להכיר, אני&nbsp;<em>שירה</em></h2>
+    <p data-rise>אני נטורופתית, מטפלת ומרצה לפרחי באך, ומשלבת בעבודתי את עולם האסטרולוגיה&nbsp;הסינית.</p>
+    <p data-rise>מה שמרתק אותי במפה הסינית הוא האפשרות להתבונן באנשים מזווית אחרת, להכיר את החוזקות שלהם, להבין דפוסים ולפתוח אפשרויות חדשות&nbsp;למחשבה.</p>
+    <p data-rise>בסדנאות שלי אני מביאה את עולם האסטרולוגיה הסינית בגובה העיניים, בדרך חווייתית, נגישה ומסקרנת, שמחברת בין הידע לבין החיים&nbsp;עצמם.</p>
+    <p data-rise>אני מזמינה אתכם להכיר את עצמכם, ואולי גם את האנשים שסביבכם, קצת&nbsp;אחרת.</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="voices" data-bg="#EEEBDD" aria-label="המלצות ותיעוד מהשטח">
+  <img class="deco d-mist-voices" src="assets/deco-mist.webp" alt="" aria-hidden="true">
+  <img class="deco d-pine-voices" src="assets/deco-pine.webp" alt="" aria-hidden="true">
+  <h2>חוויות אישיות. <em>תובנות&nbsp;משותפות</em></h2>
+  <div class="belt">
+    <div class="q" data-placeholder><p>כאן תופיע המלצה של משתתפת מסדנה בארגון. שניים או שלושה משפטים על מה שהיא גילתה על עצמה ועל הצוות.</p><small>שם המשתתפת · תפקיד וארגון</small></div>
+    <div class="v" data-placeholder><div class="wash"><img src="assets/voice-1.webp" alt="" loading="lazy"></div><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>סרטון פידבק ממשתתפת</span></div>
+    <div class="q" data-placeholder><p>כאן תופיע המלצה של מארגנת ריטריט. משפט על החוויה של הקבוצה ועל מה שנשאר איתם אחרי הסדנה.</p><small>שם המארגנת · שם הריטריט</small></div>
+    <div class="v" data-placeholder><div class="wash"><img src="assets/voice-2.webp" alt="" loading="lazy"></div><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>סרטון פידבק ממנהלת משאבי אנוש</span></div>
+    <div class="q" data-placeholder><p>כאן תופיע המלצה של בעלת עסק. מה השתנה אצלה בהבנת הקהל, השותפים או הדרך שבה היא עובדת.</p><small>שם בעלת העסק · תחום</small></div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="faq wrap" id="faq" data-bg="#F6E1D7">
+  <div>
+    <h2 data-rise>שאלות <em>נפוצות</em></h2>
+    <ol>
+      <li class="open"><button aria-expanded="true" aria-controls="a1" id="q1">האם צריך להכיר אסטרולוגיה סינית לפני הסדנה?</button><div class="ans" id="a1" role="region" aria-labelledby="q1"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a2" id="q2">האם צריך להכין את תאריך ושעת הלידה מראש?</button><div class="ans" id="a2" role="region" aria-labelledby="q2"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a3" id="q3">כמה זמן נמשכת הסדנה?</button><div class="ans" id="a3" role="region" aria-labelledby="q3"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a4" id="q4">לכמה משתתפים היא מתאימה?</button><div class="ans" id="a4" role="region" aria-labelledby="q4"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a5" id="q5">האם אפשר להתאים את התוכן לארגון או לקבוצה?</button><div class="ans" id="a5" role="region" aria-labelledby="q5"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a6" id="q6">האם כל משתתף מקבל מפה אישית?</button><div class="ans" id="a6" role="region" aria-labelledby="q6"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+      <li><button aria-expanded="false" aria-controls="a7" id="q7">האם נדרשת חשיפה של פרטים אישיים בפני הקבוצה?</button><div class="ans" id="a7" role="region" aria-labelledby="q7"><div><p class="ph" data-placeholder>כאן תופיע התשובה של שירה. שניים או שלושה משפטים קצרים וברורים, שעונים בדיוק על השאלה.</p></div></div></li>
+    </ol>
+  </div>
+  <div class="seal-art" aria-hidden="true"><img class="g on" src="assets/zi-goat.webp" alt=""><img class="g" src="assets/zi-monkey.webp" alt=""><img class="g" src="assets/zi-rooster.webp" alt=""><img class="g" src="assets/zi-dog.webp" alt=""><img class="g" src="assets/zi-pig.webp" alt=""><img class="g" src="assets/zi-rat.webp" alt=""><img class="g" src="assets/zi-ox.webp" alt=""></div>
+</section>
+
+<!-- 09 -->
+<section class="end wrap" id="contact" data-bg="#F7EFE6">
+  <div class="land" role="img" aria-label="נוף הדיו מהפתיחה, הפוך: מפל, אגם וביתן אדום"><div class="falls" aria-hidden="true"><i></i><i></i><b></b></div></div>
+  <div class="copy">
+  <h2 data-rise>מה עוד תוכלו ללמוד <em>מהמפה&nbsp;שלכם?</em></h2>
+  <p data-rise>אם אתם מחפשים פעילות קבוצתית עם ערך אישי, תוכן מיוחד לריטריט או הזדמנות להכיר את עצמכם טוב יותר, אשמח לחשוב יחד על המפגש המתאים&nbsp;לכם.</p>
+  <form class="lead" id="lead" novalidate>
+    <div class="row">
+      <label class="field"><span>שם מלא</span><input id="f-name" name="name" autocomplete="name" required></label>
+      <label class="field"><span>טלפון</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></label>
+      <label class="field"><span>אימייל</span><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr"></label>
+    </div>
+    <fieldset class="pick">
+      <legend>מה מעניין אתכם?</legend>
+      <label><input type="checkbox" name="way" value="סדנה לחברה, ארגון או קבוצה" id="w-org"><i aria-hidden="true"></i>סדנאות לחברות, ארגונים וקבוצות</label>
+      <label><input type="checkbox" name="way" value="סדנה לריטריט" id="w-retreat"><i aria-hidden="true"></i>סדנאות לריטריטים בארץ ובחו"ל</label>
+      <label><input type="checkbox" name="way" value="מפגש אישי" id="w-personal"><i aria-hidden="true"></i>מפגש אישי</label>
+    </fieldset>
+    <button class="brush" type="submit">בואו נתכנן את המפגש הבא&nbsp;שלכם</button>
+    <p class="note" id="f-note" role="status" aria-live="polite"></p>
+  </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <span>שירה רוזנבוים · נטורופתית, מטפלת ומרצה לפרחי באך בשילוב אסטרולוגיה סינית · <a href="tel:+972528235850">052-8235850</a></span>
+  <p class="credit">עיצוב ובנייה: <a href="https://nxt-level.co.il" target="_blank" rel="noopener">NXT LEVEL</a></p>
+</footer>
+<a class="wa" href="https://api.whatsapp.com/send?phone=972528235850" aria-label="וואטסאפ לשירה"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.5 1.8 6.4L3.3 29l7.3-1.9c1.8 1 3.9 1.5 5.9 1.5 7 0 12.6-5.6 12.6-12.6S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.1 9.5 10 4.7 16 4.7S26.9 9.5 26.9 15.5 22 26.2 16 26.2zm6-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(()=>{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE = () => innerWidth <= 900;
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+document.documentElement.classList.add('js');
+/* no single word alone on a last line: glue the last two words of every text block (runs before any word splitting) */
+$$('main p, main h2, main h3, main li>button, main label, footer span').forEach(el=>{if(el.closest('[aria-hidden="true"],.hero .lead'))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=w.nextNode())ns.push(n);for(let i=ns.length-1;i>=0;i--){const t=ns[i].textContent;if(!t.trim())continue;const e=t.trimEnd(),k=e.lastIndexOf(' ');if(k>0){ns[i].textContent=e.slice(0,k)+'\u00a0'+e.slice(k+1)+t.slice(e.length)}break}});
+const ready=()=>{document.body.classList.add('ready');window.__heroIn&&window.__heroIn()};
+addEventListener('load',()=>setTimeout(ready,700)); setTimeout(ready,3000);
+
+/* header + menu */
+const sheet=$('#sheet'), mb=$('.menu-btn');
+const setMenu=o=>{sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o);mb.setAttribute('aria-expanded',o)};
+mb.addEventListener('click',()=>setMenu(true)); $('.close',sheet).addEventListener('click',()=>setMenu(false));
+$$('a',sheet).forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+/* form: a button for one way pre-ticks that way; sending opens WhatsApp with the details */
+$$('[data-way]').forEach(a=>a.addEventListener('click',()=>{const c=document.getElementById(a.dataset.way);if(c)c.checked=true}));
+const form=$('#lead'),note=$('#f-note');
+form.addEventListener('submit',e=>{e.preventDefault();const n=$('#f-name'),ph=$('#f-phone');let ok=true;[n,ph].forEach(f=>{const bad=!f.value.trim();f.setAttribute('aria-invalid',bad);if(bad)ok=false});
+  if(!ok){note.textContent='כדי שאחזור אליכם, צריך למלא שם וטלפון.';(n.value.trim()?ph:n).focus();return}
+  const ways=$$('input[name="way"]:checked').map(c=>c.value).join(', ');
+  const txt=['היי שירה, אשמח לשמוע על המפגשים','שם: '+n.value.trim(),'טלפון: '+ph.value.trim(),$('#f-email').value.trim()?'אימייל: '+$('#f-email').value.trim():'',ways?'מתעניינים ב: '+ways:''].filter(Boolean).join('\n');
+  window.open('https://api.whatsapp.com/send?phone=972528235850&text='+encodeURIComponent(txt),'_blank','noopener');
+  note.textContent='פתחנו וואטסאפ עם הפרטים. אם הוא לא נפתח, אפשר להתקשר ל-052-8235850.'});
+
+/* faq: one open at a time */
+$$('.faq li').forEach(li=>{const b=$('button',li);b.addEventListener('click',()=>{const open=!li.classList.contains('open');$$('.faq li').forEach(x=>{x.classList.remove('open');$('button',x).setAttribute('aria-expanded','false')});if(open){li.classList.add('open');b.setAttribute('aria-expanded','true');const k=[...document.querySelectorAll('.faq li')].indexOf(li);document.querySelectorAll('.faq .seal-art .g').forEach((g,j)=>g.classList.toggle('on',j===k))}})});
+
+if(!window.gsap){return}
+gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+
+let lenis=null;
+if(!RM && window.Lenis){lenis=new Lenis({lerp:.09});window.__lenis=lenis;lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');if(id.length<2)return;const t=$(id);if(!t)return;e.preventDefault();lenis?lenis.scrollTo(t,{offset:-10,duration:1.6}):t.scrollIntoView()}));
+ScrollTrigger.create({start:80,end:'max',onToggle:s=>document.body.classList.toggle('scrolled',s.isActive)});
+
+/* ground colour shifts through the five elements */
+$$('[data-bg]').forEach(sec=>ScrollTrigger.create({trigger:sec,start:'top 55%',end:'bottom 55%',onToggle:s=>{if(s.isActive)document.body.style.backgroundColor=sec.dataset.bg}}));
+
+/* split helper */
+const split=el=>{if(el.dataset.split)return $$('.w',el);el.dataset.split=1;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const f=document.createDocumentFragment();parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)&&!p.includes(' ')){f.append(p)}else{p.split(' ').forEach((q,i,arr)=>{if(q){const s=document.createElement('span');s.className='w';s.textContent=q;f.append(s)}if(i<arr.length-1)f.append(' ')})}});c.replaceWith(f)}else if(c.nodeType===1&&!c.classList.contains('w')&&c.tagName!=='BR')walk(c)})};walk(el);return $$('.w',el)};
+
+if(RM){return}
+
+/* waterfall overlay follows the painted falls at every screen size */
+const land=$('.hero .land'), falls=$('.hero .falls'), sheep=$('.hero .sheep');
+const placeFalls=()=>{const W=land.clientWidth,H=land.clientHeight,iw=1536,ih=1024,sc=Math.max(W/iw,H/ih);const bp=getComputedStyle(land).backgroundPosition.split(' ');const px=parseFloat(bp[0])/100,py=parseFloat(bp[1]||'100')/100;const ox=(W-iw*sc)*px,oy=(H-ih*sc)*py;Object.assign(falls.style,{left:ox+206*sc+'px',top:oy+566*sc+'px',width:182*sc+'px',height:200*sc+'px'});{const rf=land.querySelector('.reflect'),rh=rf.offsetHeight;rf.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';rf.style.backgroundPosition=ox+'px '+(oy-(H-rh))+'px'};falls.style.setProperty('--d',Math.round(46*sc)+'px');Object.assign(sheep.style,{left:ox+255*sc+'px',top:oy+870*sc+'px',width:108.75*sc+'px',height:100*sc+'px'});land.parentNode.style.setProperty('--lake',Math.round(oy+(innerWidth<=600?778:860)*sc)+'px')};
+placeFalls();addEventListener('resize',placeFalls);
+{const L2=$('.end .land'),F2=$('.end .falls');const pf=()=>{const W=L2.clientWidth,H=L2.clientHeight,iw=1536,ih=1024,sc=Math.max(W/iw,H/ih);const ox=(W-iw*sc)*.5,oy=(H-ih*sc);Object.assign(F2.style,{left:ox+206*sc+'px',top:oy+566*sc+'px',width:182*sc+'px',height:200*sc+'px'});F2.style.setProperty('--d',Math.round(46*sc)+'px')};pf();addEventListener('resize',pf);
+gsap.fromTo(L2,{'--z':1.08},{'--z':1,ease:'none',scrollTrigger:{trigger:'.end',start:'top bottom',end:'bottom bottom',scrub:true}});}
+/* sheep of 2027: stands on her spot and grazes; the inscription beside her sharpens word by word. Hover or tap: a hop */
+{const hop=()=>{sheep.classList.remove('hopping');void sheep.offsetWidth;sheep.classList.add('hopping')};
+sheep.addEventListener('click',hop);sheep.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hop()});
+}
+
+
+/* hero ornament: one zodiac sign lights up at a time */
+const signs=$$('.hero .moon span');let si=7;setInterval(()=>{signs.forEach(x=>x.classList.remove('lit'));signs[si%12].classList.add('lit');si++},2200);
+
+/* hero: words rise from blur, then the landscape breathes with scroll */
+{const mk=lt=>{const s=lt.textContent;lt.textContent='';return [...s].map(c=>{const e=document.createElement('span');e.className='ch';e.textContent=c;e.setAttribute('aria-hidden','true');lt.appendChild(e);return e})};
+ const hc=$$('.hero h1 .w').flatMap(mk), cs=mk($('.hero .lead>span:not(.ref)')), rs=mk($('.hero .lead>.ref'));
+ const typeLead=()=>{let k=0;const t=setInterval(()=>{if(k>=cs.length){clearInterval(t);return}cs[k].classList.add('on');rs[k].classList.add('on');k++},70)};
+ const tl=gsap.timeline({paused:true});
+ if(RM){cs.concat(rs).forEach(e=>e.classList.add('on'))}else{
+  tl.from(hc,{opacity:0,filter:'blur(10px)',y:14,duration:.55,stagger:.07,ease:'power2.out'},.2)
+    .from(split($('.hero .who')),{opacity:0,filter:'blur(10px)',y:10,duration:1.1,stagger:.12,ease:'power2.out'},1.7)
+    .from('.hero .copy>.brush',{y:20,opacity:0,duration:1,ease:'expo.out'},2.4)
+    .call(typeLead,null,3.2);}
+ let go=0;window.__heroIn=()=>{if(go)return;go=1;tl.play()};
+ if(document.body.classList.contains('ready'))window.__heroIn();}
+gsap.to('.hero .land',{scale:1.14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('.hero .copy',{y:-140,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'55% top',end:'95% top',scrub:true}});
+gsap.to('.hero .lead',{opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'25% top',end:'60% top',scrub:true}});
+gsap.to('.hero .moon',{rotate:90,y:-60,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+/* painted ornaments drift at their own pace */
+$$('[data-flip]').forEach(el=>gsap.set(el,{scaleX:-1,scaleY:-1}));
+$$('[data-speed]').forEach(el=>gsap.fromTo(el,{y:()=>innerHeight*+el.dataset.speed*.5},{y:()=>-innerHeight*+el.dataset.speed*.5,ease:'none',scrollTrigger:{trigger:el.closest('section')||el,start:'top bottom',end:'bottom top',scrub:true,invalidateOnRefresh:true}}));
+$$('[data-turn]').forEach(el=>gsap.to(el,{rotate:120,ease:'none',scrollTrigger:{trigger:el.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
+
+/* rising entrances (one style for the whole page) */
+$$('[data-rise]').forEach(el=>gsap.from(el,{y:40,opacity:0,filter:'blur(8px)',duration:1.1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+
+/* intro text fills in with scroll */
+$$('[data-fill]').forEach(el=>{const fw=split(el);gsap.to(fw,{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:el.closest('section'),start:'top 78%',end:'center 42%',scrub:true}})});
+
+/* five elements: icons drift in around the ensō */
+$$('[data-el]').forEach((el,i)=>gsap.from(el,{opacity:0,scale:.6,rotate:i%2?-12:12,duration:1.2,ease:'expo.out',delay:i*.12,scrollTrigger:{trigger:'.five',start:'top 75%'}}));
+
+/* wheel: grows like the moon from the hero, then turns one topic at a time */
+const N=6, spin=$('.wheel .spin'), anImgs=$$('.wheel .an img'), panels=$$('.panel'), tops=$$('.topics li');
+let cur=-1; const setActive=i=>{if(i===cur)return;cur=i;panels.forEach((p,k)=>p.classList.toggle('on',k===i));tops.forEach((t,k)=>t.classList.toggle('on',k===i))};
+const turn={r:0};
+const applyTurn=()=>{spin.style.transform=`rotate(${turn.r}deg)`;anImgs.forEach(im=>im.style.transform=`rotate(${-turn.r}deg)`)};
+/* topics change while the wheel is in full view; the last one is reached at 75% and stays (phone: follow the wheel itself) */
+const mobW=matchMedia('(max-width:900px)').matches;
+const wheelTl=gsap.timeline({scrollTrigger:{id:'wheel',trigger:mobW?'.wheel':'.wheel-sec',start:mobW?'top 80%':'top 60%',end:mobW?'bottom 30%':'bottom 20%',scrub:.5,onUpdate:s=>setActive(Math.min(N-1,Math.floor(Math.min(.999,s.progress/.75)*N)))}});
+wheelTl.fromTo('.wheel',{scale:.6,opacity:.4},{scale:1,opacity:1,duration:.6,ease:'power2.out'},0)
+       .to(turn,{r:300,duration:N-.6,ease:'none',onUpdate:applyTurn},.6);
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{const st=ScrollTrigger.getById('wheel');const i=+b.dataset.go;const y=st.start+(st.end-st.start)*((i+.5)/N);lenis?lenis.scrollTo(y,{duration:1.2}):scrollTo(0,y)}));
+
+/* ways: the ink picture changes with the track being read */
+const media=$$('[data-media]');
+$$('[data-track]').forEach(t=>ScrollTrigger.create({trigger:t,start:'top 55%',end:'bottom 55%',onToggle:s=>{if(!s.isActive)return;media.forEach(m=>{const on=m.dataset.media===t.dataset.track;if(on&&!m.classList.contains('on')){gsap.fromTo(m,{'--m':.35},{'--m':1,duration:1.4,ease:'expo.out'})}m.classList.toggle('on',on)})}}));
+$$('.track .m-img').forEach(m=>gsap.fromTo(m,{'--m':.3},{'--m':1,duration:1.6,ease:'expo.out',scrollTrigger:{trigger:m,start:'top 85%'}}));
+$$('[data-reveal]').forEach(m=>gsap.fromTo(m,{'--m':.25},{'--m':1,duration:1.8,ease:'expo.out',scrollTrigger:{trigger:m,start:'top 80%'}}));
+
+/* how: the screen holds still while the five steps arrive one after another, then all five are seen together */
+const mmHow=gsap.matchMedia();
+/* five steps: vertical scroll moves the steps sideways (to the right). The stage is sticky, so nothing is pinned or re-parented */
+if(!RM){const sec=$('.how'),tr=$('.path-grid'),cards=$$('.step',tr);
+ const dist=()=>{gsap.set(tr,{x:0});const r=tr.getBoundingClientRect(),l=cards[cards.length-1].getBoundingClientRect();return Math.max(0,Math.round(r.left-l.left))};
+ const stage=$('.how-stage'),stT=()=>Math.max(70,Math.round((innerHeight-stage.offsetHeight)/2));
+ const setH=()=>{sec.style.setProperty('--st',stT()+'px');sec.style.height=(stage.offsetHeight+dist()+innerHeight*.3)+'px'};setH();ScrollTrigger.addEventListener('refreshInit',setH);
+ gsap.to(tr,{x:()=>dist(),ease:'none',scrollTrigger:{id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),scrub:.6,invalidateOnRefresh:true}});
+ cards.forEach((c,i)=>gsap.fromTo(c,{opacity:i<2?1:.35},{opacity:1,ease:'none',scrollTrigger:{trigger:sec,start:()=>'top+='+Math.max(0,(i-2)*dist()/3)+' top+='+stT(),end:()=>'top+='+Math.max(1,(i-1)*dist()/3)+' top+='+stT(),scrub:true,invalidateOnRefresh:true}}));}
+
+/* quote sharpens word by word */
+const qw=split($('[data-sharpen]'));
+gsap.fromTo(qw,{opacity:.12,filter:'blur(10px)'},{opacity:1,filter:'blur(0px)',stagger:.15,ease:'none',scrollTrigger:{trigger:'.quote',start:'top 80%',end:'bottom 45%',scrub:true}});
+
+/* voices: sideways on desktop */
+const mm=gsap.matchMedia();
+mm.add('(min-width:901px)',()=>{const belt=$('.belt');const dist=()=>Math.max(0,belt.scrollWidth-innerWidth);
+  gsap.to(belt,{x:()=>dist(),ease:'none',scrollTrigger:{id:'voices',refreshPriority:1,trigger:'.voices',start:'top top',end:()=>'+='+dist(),pin:true,scrub:.8,invalidateOnRefresh:true}});});
+
+ScrollTrigger.sort();
+ScrollTrigger.refresh();
+/* fonts and images arrive after the first measure: re-measure the pinned sections then, or the wheel pins at a stale spot (the jump) */
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>ScrollTrigger.refresh());
+addEventListener('load',()=>ScrollTrigger.refresh());
+/* five elements: say the element in the middle of the circle (tap on phones) */
+{const say=$('.five .say'),b=$('b',say),t=$('span',say);let cur=null;
+const show=el=>{cur=el;const [n,d]=el.dataset.tip.split(' · ');b.textContent=n;t.textContent=d||'';say.classList.add('on')};
+const hide=()=>{cur=null;say.classList.remove('on')};
+$$('.five [data-tip]').forEach(el=>{el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(el)});el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+el.addEventListener('click',()=>cur===el?hide():show(el));el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide)});}
+
+})();
+</script>
+
+</body>
+</html>
