@@ -246,10 +246,12 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
 .how-stage{position:sticky;top:var(--st,0px);display:flex;flex-direction:column;padding-top:var(--s4);padding-bottom:clamp(110px,13vw,200px);box-sizing:border-box}
 .path-grid{display:flex;gap:clamp(48px,6vw,110px);align-items:flex-start;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 .step{flex:0 0 clamp(240px,23vw,340px);text-align:center}
-/* touch screens: the scroll picks the step, and the track glides to it on its own clock (no frame-by-frame scroll linking, which shakes on iPhone) */
-.path-grid.steptrack{transition:transform .9s cubic-bezier(.22,1,.36,1)}
-.path-grid.steptrack .step{transition:opacity .6s ease}
-.path-grid.steptrack .step:not(.cur){opacity:.4}
+/* touch screens: a native swipe row that also advances by itself (see script) */
+.how.swipe .how-stage{position:relative;top:auto;z-index:0}
+.path-grid.swipetrack{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;transform:none;will-change:auto;padding-bottom:6px}
+.path-grid.swipetrack::-webkit-scrollbar{display:none}
+.path-grid.swipetrack .step{scroll-snap-align:start;transition:opacity .6s ease}
+.path-grid.swipetrack .step:not(.cur){opacity:.4}
 .step .ico{transition:transform .6s var(--ease)}
 .step:hover .ico{transform:translateY(-6px) rotate(-2deg)}
 .step .ico{width:clamp(120px,11vw,180px);height:clamp(110px,10vw,160px);object-fit:contain;margin:0 auto 12px}
@@ -838,20 +840,27 @@ $$('[data-reveal]').forEach(m=>gsap.fromTo(m,{'--m':.25},{'--m':1,duration:1.8,e
 
 /* how: the screen holds still while the five steps arrive one after another, then all five are seen together */
 const mmHow=gsap.matchMedia();
-/* five steps: vertical scroll moves the steps sideways (to the right). The stage is sticky, so nothing is pinned or re-parented */
-if(!RM){const sec=$('.how'),tr=$('.path-grid'),cards=$$('.step',tr);
- /* touch screens: the browser itself moves the track from the scroll position (CSS scroll timeline, on the compositor), so it is locked to the finger and cannot shake.
-    Desktop keeps the GSAP version. */
- const css=matchMedia('(pointer:coarse)').matches;
- const dist=()=>{if(css){tr.style.transition='none';tr.style.transform='translate3d(0,0,0)'}else gsap.set(tr,{x:0});const r=tr.getBoundingClientRect(),l=cards[cards.length-1].getBoundingClientRect();return Math.max(0,Math.round(r.left-l.left))};
+/* five steps.
+   Desktop: vertical scroll moves the steps sideways (sticky stage, GSAP).
+   Touch screens: nothing is tied to the page scroll (that shakes on iPhone). The steps sit in a native swipe row and advance
+   on their own every 3 s while the section is on screen; a touch pauses the auto-advance. (Keren, 21.12) */
+if(!RM){const sec=$('.how'),tr=$('.path-grid'),cards=$$('.step',tr),N=cards.length;
+ if(matchMedia('(pointer:coarse)').matches){sec.classList.add('swipe');tr.classList.add('swipetrack');
+  const step=()=>Math.abs(cards[1].offsetLeft-cards[0].offsetLeft);
+  const max=()=>tr.scrollWidth-tr.clientWidth;
+  const idx=()=>Math.min(N-1,Math.round(Math.abs(tr.scrollLeft)/step()));
+  const mark=()=>{const k=Math.abs(tr.scrollLeft)>=max()-4?N-1:idx();cards.forEach((c,n)=>c.classList.toggle('cur',n===k))};mark();
+  tr.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+  const go=k=>{const rtl=getComputedStyle(tr).direction==='rtl';const x=Math.min(max(),k*step());tr.scrollTo({left:rtl?-x:x,behavior:'smooth'})};
+  let timer=null,pauseUntil=0,inView=false;
+  const tick=()=>{if(!inView||Date.now()<pauseUntil)return;const atEnd=Math.abs(tr.scrollLeft)>=max()-4;go(atEnd?0:idx()+1)};
+  ['touchstart','pointerdown','wheel'].forEach(t=>tr.addEventListener(t,()=>{pauseUntil=Date.now()+8000},{passive:true}));
+  new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView&&!timer)timer=setInterval(tick,3000);if(!inView&&timer){clearInterval(timer);timer=null}},{threshold:.6}).observe(tr);}
+ else{
+ const dist=()=>{gsap.set(tr,{x:0});const r=tr.getBoundingClientRect(),l=cards[cards.length-1].getBoundingClientRect();return Math.max(0,Math.round(r.left-l.left))};
  const stage=$('.how-stage'),stT=()=>Math.max(70,Math.round((innerHeight-stage.offsetHeight)/2));
  const setH=()=>{sec.style.setProperty('--st',stT()+'px');sec.style.height=(stage.offsetHeight+dist()+innerHeight*.3)+'px'};setH();ScrollTrigger.addEventListener('refreshInit',setH);
- if(css){tr.classList.add('steptrack');let cur=-1,D=0;const N=cards.length;
-  const offs=()=>{const r0=cards[0].getBoundingClientRect(),r1=cards[1].getBoundingClientRect();const s=Math.abs(r0.left-r1.left);return cards.map((c,k)=>Math.min(D,Math.round(k*s)))};let O=[];
-  const go=k=>{if(k===cur)return;cur=k;tr.style.transform='translate3d('+O[k]+'px,0,0)';cards.forEach((c,n)=>c.classList.toggle('cur',n===k))};
-  const measure=()=>{D=dist();O=offs();tr.style.transition='';const k=cur<0?0:cur;cur=-1;go(k)};measure();ScrollTrigger.addEventListener('refresh',measure);
-  ScrollTrigger.create({id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),invalidateOnRefresh:true,onUpdate:s=>go(Math.min(N-1,Math.floor(s.progress*N)))});}
- else{gsap.to(tr,{x:()=>dist(),ease:'none',force3D:true,scrollTrigger:{id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),scrub:matchMedia('(pointer:coarse)').matches?true:.6,invalidateOnRefresh:true}});
+ gsap.to(tr,{x:()=>dist(),ease:'none',force3D:true,scrollTrigger:{id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),scrub:.6,invalidateOnRefresh:true}});
  cards.forEach((c,i)=>gsap.fromTo(c,{opacity:i<2?1:.35},{opacity:1,ease:'none',scrollTrigger:{trigger:sec,start:()=>'top+='+Math.max(0,(i-2)*dist()/3)+' top+='+stT(),end:()=>'top+='+Math.max(1,(i-1)*dist()/3)+' top+='+stT(),scrub:true,invalidateOnRefresh:true}}));}}
 
 /* quote sharpens word by word */
