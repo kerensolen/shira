@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class="contest">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -226,6 +226,15 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
 .track p+p{margin-top:14px}
 .track .body{margin-top:var(--s2);max-width:56ch}
 .track .fit{font-weight:300;color:var(--ink-soft)}
+/* contest version: each workshop shows its first paragraph; the rest opens in place */
+.track .more{overflow:hidden;height:0;transition:height .55s cubic-bezier(.22,1,.36,1)}
+.track .more>p:first-child{margin-top:14px}
+.track .more-btn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 0;border:0;background:none;cursor:pointer;font:500 var(--body)/1.4 var(--text);color:var(--plum);transition:color .25s}
+.track .more-btn span{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.track .more-btn i{font-style:normal;display:inline-block;transition:transform .4s var(--ease)}
+.track .more-btn[aria-expanded="true"] i{transform:rotate(180deg)}
+.track .more-btn:hover,.track .more-btn:focus-visible{color:var(--lacquer)}
+.track .more-btn:focus-visible{outline:2px solid var(--plum);outline-offset:4px;border-radius:4px}
 .track .brush{align-self:flex-start;margin-top:var(--s3)}
 .track .m-img{display:none}
 
@@ -718,6 +727,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = () => innerWidth <= 900;
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 document.documentElement.classList.add('js');
+/* contest version only (html.contest): in each workshop, everything after the first paragraph folds behind "read more" and opens in place */
+if(document.documentElement.classList.contains('contest'))$$('.track .body').forEach((b,n)=>{const ps=[...b.children];if(ps.length<2)return;const more=document.createElement('div');more.className='more';more.id='more-'+n;ps.slice(1).forEach(x=>more.appendChild(x));const btn=document.createElement('button');btn.type='button';btn.className='more-btn';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',more.id);btn.innerHTML='<span>קראו עוד</span><i aria-hidden="true">▾</i>';more.setAttribute('hidden','');b.append(more,btn);btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')==='true';if(!open){more.removeAttribute('hidden');more.style.height='0px';void more.offsetHeight;requestAnimationFrame(()=>{more.style.height=more.scrollHeight+'px'});btn.setAttribute('aria-expanded','true');btn.firstChild.textContent='פחות'}else{more.style.height=more.scrollHeight+'px';void more.offsetHeight;requestAnimationFrame(()=>{more.style.height='0px'});btn.setAttribute('aria-expanded','false');btn.firstChild.textContent='קראו עוד';}});more.addEventListener('transitionend',e=>{if(e.propertyName!=='height')return;if(btn.getAttribute('aria-expanded')==='true')more.style.height='auto';else more.setAttribute('hidden','');window.ScrollTrigger&&ScrollTrigger.refresh()})});
 /* no single word alone on a last line: glue the last two words of every text block (runs before any word splitting) */
 $$('main p, main h2, main h3, main li>button, main label, footer span').forEach(el=>{if(el.closest('[aria-hidden="true"],.hero .lead'))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=w.nextNode())ns.push(n);for(let i=ns.length-1;i>=0;i--){const t=ns[i].textContent;if(!t.trim())continue;const e=t.trimEnd(),k=e.lastIndexOf(' ');if(k>0){ns[i].textContent=e.slice(0,k)+'\u00a0'+e.slice(k+1)+t.slice(e.length)}break}});
 const ready=()=>{document.body.classList.add('ready');window.__heroIn&&window.__heroIn()};
