@@ -262,10 +262,16 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
 .voices{height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .voices h2{font-size:var(--h2);line-height:1.04;padding-inline:var(--side);margin-bottom:var(--s2)}
 .belt{display:flex;align-items:center;gap:clamp(48px,6vw,110px);padding-inline:var(--side);width:max-content;will-change:transform}
-.belt .q{width:clamp(300px,32vw,500px);flex:none}
-.belt .q p{font:700 var(--h3)/1.4 var(--display)}
+.belt .q{width:clamp(300px,30vw,460px);flex:none}
+.belt .q .stars{display:block;margin-bottom:12px;font-size:var(--body);letter-spacing:.18em;color:var(--gold)}
+.belt .q p{font:500 var(--body)/1.7 var(--text);color:var(--black)}
 .belt .q small{display:block;margin-top:14px;font:300 var(--tiny) var(--text);letter-spacing:.04em;color:var(--plum)}
-.belt .v{position:relative;flex:none;width:clamp(320px,42vw,640px);aspect-ratio:1.3}
+.belt .v{position:relative;flex:none;width:clamp(230px,19vw,300px);aspect-ratio:9/16}
+.belt .yt{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+.belt .yt .play svg{transition:transform .4s var(--ease)}
+.belt .yt:hover .play svg,.belt .yt:focus-visible .play svg{transform:scale(1.12)}
+.belt .yt:focus-visible{outline:2px solid var(--plum);outline-offset:6px;border-radius:20px}
+.belt .v iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:18px;background:#1A1412}
 .belt .v .wash{position:absolute;inset:0}
 .belt .play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:var(--cream);font:500 var(--tiny) var(--text);letter-spacing:.04em;text-shadow:0 1px 10px rgba(43,27,24,.6)}
 .belt .play svg{width:74px;height:74px}
@@ -360,7 +366,8 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
   .about .photo{width:min(78%,360px)}
     .voices{height:auto;padding-block:var(--s4)}
   .belt{flex-direction:column;align-items:stretch;width:auto;gap:var(--s3)}
-  .belt .q,.belt .v{width:100%}
+  .belt .q{width:100%}
+  .belt .v{width:min(78vw,320px);margin-inline:auto}
         .foot{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){
@@ -641,11 +648,12 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
   <img class="deco d-pine-voices" src="assets/deco-pine.webp" alt="" aria-hidden="true">
   <h2>חוויות אישיות. <em>תובנות&nbsp;משותפות</em></h2>
   <div class="belt">
-    <div class="q" data-placeholder><p>כאן תופיע המלצה של משתתפת מסדנה בארגון. שניים או שלושה משפטים על מה שהיא גילתה על עצמה ועל הצוות.</p><small>שם המשתתפת · תפקיד וארגון</small></div>
-    <div class="v" data-placeholder><div class="wash"><img src="assets/voice-1.webp" alt="" loading="lazy"></div><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>סרטון פידבק ממשתתפת</span></div>
-    <div class="q" data-placeholder><p>כאן תופיע המלצה של מארגנת ריטריט. משפט על החוויה של הקבוצה ועל מה שנשאר איתם אחרי הסדנה.</p><small>שם המארגנת · שם הריטריט</small></div>
-    <div class="v" data-placeholder><div class="wash"><img src="assets/voice-2.webp" alt="" loading="lazy"></div><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>סרטון פידבק ממנהלת משאבי אנוש</span></div>
-    <div class="q" data-placeholder><p>כאן תופיע המלצה של בעלת עסק. מה השתנה אצלה בהבנת הקהל, השותפים או הדרך שבה היא עובדת.</p><small>שם בעלת העסק · תחום</small></div>
+    <div class="q"><span class="stars" role="img" aria-label="5 מתוך 5 כוכבים">★★★★★</span><p>לראשונה נחשפתי היום לנושא מרתק זה, של מפות סיניות. נושא זה מרתק אותי מאוד ואשמח להעמיק את הידע שלי בנושא מסעיר זה. שירה המקסימה העשירה את עולמי בחן אדיר כשהיא מלווה את ההסברים במצגת עשירה ובמפות אישיות שהכינה לכל אחת ואחת מאיתנו. אני רוצה להודות לה מכל ליבי האוהב על החוויה המעשירה&nbsp;הזאת.</p><small>בברכה, מירי אסטרוג</small></div>
+    <div class="v"><button class="yt" type="button" data-yt="zfq5TK3vk4o" aria-label="לצפייה בסרטון: מה נשים מספרות על הסדנה"><span class="wash"><img src="assets/yt-2.webp" alt="" loading="lazy"></span><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>מה נשים מספרות על הסדנה</span></button></div>
+    <div class="q"><span class="stars" role="img" aria-label="5 מתוך 5 כוכבים">★★★★★</span><p>הסדנת מפות היתה מדהימה מפורטת ומדויקת<br>עשתה לי חשק לחקור את הנושא לעומק אפילו הקלף שהוצאתי בסוף הסדנא היה מדויק להפליא בתיאור שלו בדיוק כמו המפה<br>אני ישבתי מרותקת לא שעמם לי לדקה ורק כתבתי כל מה ששמעתי כדי לא לפספס ולחזור על זה אחרי כמה ימים<br>אני ממש ממליצה לשמוע ולחקור בנושא<br>תודה על&nbsp;הכל</p><small>משתתפת בסדנה</small></div>
+    <div class="q"><span class="stars" role="img" aria-label="5 מתוך 5 כוכבים">★★★★★</span><p>הסדנא פתחה לי צהר לתכנים חדשים ומסקרנים. התחברתי לגילויים שנחשפו בהתאם לתאריך והשעה בם נולדתי. הסדנה היתה מרתקת ומעניינת. התחברתי לאלמנטים שאפיינו אותי וזה גרם לי לרצות להבין יותר... סדנא אחת לא&nbsp;מספיקה.</p><small>משתתפת בסדנה</small></div>
+    <div class="v"><button class="yt" type="button" data-yt="Slxx2UPIWsI" aria-label="לצפייה בסרטון: המפה הסינית בעסקים"><span class="wash"><img src="assets/yt-1.webp" alt="" loading="lazy"></span><span class="play"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 24 L52 37 L30 50 Z" fill="currentColor"/></svg>המפה הסינית בעסקים</span></button></div>
+    <div class="q"><span class="stars" role="img" aria-label="5 מתוך 5 כוכבים">★★★★★</span><p>שירה העבירה את הסדנה בבהירות ובסבלנות על אף שאלותינו הרבות מצאה לנכון לענות לכל אחת על פי המפה שלה אותה טרחה להכין קודם העברת הסדנה. ניכרת השקעה רבה, ידע ומקצועיות. והזמנה להנות מהרצאות נוספות בתחום על ידה ובהדרכתה הייחודית. ישר&nbsp;כח.</p><small>משתתפת בסדנה</small></div>
   </div>
 </section>
 
@@ -825,6 +833,8 @@ if(!RM){const sec=$('.how'),tr=$('.path-grid'),cards=$$('.step',tr);
 const qw=split($('[data-sharpen]'));
 gsap.fromTo(qw,{opacity:.12,filter:'blur(10px)'},{opacity:1,filter:'blur(0px)',stagger:.15,ease:'none',scrollTrigger:{trigger:'.quote',start:'top 80%',end:'bottom 45%',scrub:true}});
 
+/* testimonial videos: a thumbnail until clicked, then the YouTube player (privacy mode) */
+$$('.belt .yt').forEach(btn=>btn.addEventListener('click',()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+btn.dataset.yt+'?autoplay=1&playsinline=1&rel=0';f.title=btn.getAttribute('aria-label');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;btn.replaceWith(f);f.focus()}));
 /* voices: sideways on desktop */
 const mm=gsap.matchMedia();
 mm.add('(min-width:901px)',()=>{const belt=$('.belt');const dist=()=>Math.max(0,belt.scrollWidth-innerWidth);
