@@ -237,8 +237,10 @@ body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opa
 .how-stage{position:sticky;top:var(--st,0px);display:flex;flex-direction:column;padding-top:var(--s4);padding-bottom:clamp(110px,13vw,200px);box-sizing:border-box}
 .path-grid{display:flex;gap:clamp(48px,6vw,110px);align-items:flex-start;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 .step{flex:0 0 clamp(240px,23vw,340px);text-align:center}
-.path-grid.csstrack{animation:howX linear both;animation-timeline:scroll(root block)}
-@keyframes howX{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx,0px),0,0)}}
+/* touch screens: the scroll picks the step, and the track glides to it on its own clock (no frame-by-frame scroll linking, which shakes on iPhone) */
+.path-grid.steptrack{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.path-grid.steptrack .step{transition:opacity .6s ease}
+.path-grid.steptrack .step:not(.cur){opacity:.4}
 .step .ico{transition:transform .6s var(--ease)}
 .step:hover .ico{transform:translateY(-6px) rotate(-2deg)}
 .step .ico{width:clamp(120px,11vw,180px);height:clamp(110px,10vw,160px);object-fit:contain;margin:0 auto 12px}
@@ -827,12 +829,15 @@ const mmHow=gsap.matchMedia();
 if(!RM){const sec=$('.how'),tr=$('.path-grid'),cards=$$('.step',tr);
  /* touch screens: the browser itself moves the track from the scroll position (CSS scroll timeline, on the compositor), so it is locked to the finger and cannot shake.
     Desktop keeps the GSAP version. */
- const css=matchMedia('(pointer:coarse)').matches&&window.CSS&&CSS.supports('animation-timeline','scroll()');
- const dist=()=>{if(css)tr.classList.remove('csstrack');else gsap.set(tr,{x:0});const r=tr.getBoundingClientRect(),l=cards[cards.length-1].getBoundingClientRect();return Math.max(0,Math.round(r.left-l.left))};
+ const css=matchMedia('(pointer:coarse)').matches;
+ const dist=()=>{if(css){tr.style.transition='none';tr.style.transform='translate3d(0,0,0)'}else gsap.set(tr,{x:0});const r=tr.getBoundingClientRect(),l=cards[cards.length-1].getBoundingClientRect();return Math.max(0,Math.round(r.left-l.left))};
  const stage=$('.how-stage'),stT=()=>Math.max(70,Math.round((innerHeight-stage.offsetHeight)/2));
  const setH=()=>{sec.style.setProperty('--st',stT()+'px');sec.style.height=(stage.offsetHeight+dist()+innerHeight*.3)+'px'};setH();ScrollTrigger.addEventListener('refreshInit',setH);
- if(css){const place=()=>{const d=dist(),start=Math.round(sec.getBoundingClientRect().top+scrollY-stT());tr.style.setProperty('--dx',d+'px');tr.classList.add('csstrack');tr.style.animationRange=start+'px '+(start+d)+'px'};
-  place();ScrollTrigger.addEventListener('refresh',place);}
+ if(css){tr.classList.add('steptrack');let cur=-1,D=0;const N=cards.length;
+  const offs=()=>{const r0=cards[0].getBoundingClientRect(),r1=cards[1].getBoundingClientRect();const s=Math.abs(r0.left-r1.left);return cards.map((c,k)=>Math.min(D,Math.round(k*s)))};let O=[];
+  const go=k=>{if(k===cur)return;cur=k;tr.style.transform='translate3d('+O[k]+'px,0,0)';cards.forEach((c,n)=>c.classList.toggle('cur',n===k))};
+  const measure=()=>{D=dist();O=offs();tr.style.transition='';const k=cur<0?0:cur;cur=-1;go(k)};measure();ScrollTrigger.addEventListener('refresh',measure);
+  ScrollTrigger.create({id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),invalidateOnRefresh:true,onUpdate:s=>go(Math.min(N-1,Math.floor(s.progress*N)))});}
  else{gsap.to(tr,{x:()=>dist(),ease:'none',force3D:true,scrollTrigger:{id:'how',trigger:sec,start:()=>'top top+='+stT(),end:()=>'+='+dist(),scrub:matchMedia('(pointer:coarse)').matches?true:.6,invalidateOnRefresh:true}});
  cards.forEach((c,i)=>gsap.fromTo(c,{opacity:i<2?1:.35},{opacity:1,ease:'none',scrollTrigger:{trigger:sec,start:()=>'top+='+Math.max(0,(i-2)*dist()/3)+' top+='+stT(),end:()=>'top+='+Math.max(1,(i-1)*dist()/3)+' top+='+stT(),scrub:true,invalidateOnRefresh:true}}));}}
 
